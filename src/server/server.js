@@ -29,14 +29,16 @@ app.post('/api/chat', async (req, res) => {
     });
 
   } catch (error) {
+    console.error('Chat error:', error);
+
     res.status(500).json({
       error: 'Something went wrong'
     });
   }
 });
 
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`StudyMate AI Backend running on port ${PORT}`);
 });
