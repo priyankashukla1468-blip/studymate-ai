@@ -576,15 +576,21 @@ function App() {
                 <h2>{subjects.length}</h2>
                 <p>Your learning subjects</p>
               </div>
-
-              <div className="stat-card">
-                <div className="stat-top">
-                  <span>Study Streak</span>
-                  <span className="stat-icon pink">✦</span>
-                </div>
-                <h2>--</h2>
-                <p>Tracking coming soon</p>
-              </div>
+<div className="stat-card">
+  <div className="stat-top">
+    <span>Study Streak</span>
+    <span className="stat-icon pink">✦</span>
+  </div>
+  <h2>
+    {plans.some(plan =>
+      plan.is_completed &&
+      plan.scheduled_date === new Date().toLocaleDateString('en-CA')
+    ) ? 1 : 0}
+  </h2>
+  <p>Study days completed</p>
+</div>
+              
+              
             </section>
 
             <section className="content-grid">
