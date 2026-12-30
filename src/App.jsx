@@ -15,8 +15,80 @@ function App() {
   const [password, setPassword] = useState('')
 
   const [activePage, setActivePage] = useState('Dashboard')
+  // Quiz States
+  const [quizStarted, setQuizStarted] = useState(false)
+  const [quizSubmitted, setQuizSubmitted] = useState(false)
+  const [quizAnswers, setQuizAnswers] = useState({})
+  const [quizScore, setQuizScore] = useState(0)
+  const [quizAttempts, setQuizAttempts] = useState(0)
+  const [bestQuizScore, setBestQuizScore] = useState(0)
+  const quizQuestions = [
+    {
+      question: "What does HTML stand for?",
+      options: [
+        "Hyper Text Markup Language",
+        "High Text Machine Language",
+        "Hyper Tool Multi Language",
+        "Home Text Markup Language"
+      ],
+      answer: 0
+    },
+    {
+      question: "Which tag is used to create a hyperlink?",
+      options: ["<p>", "<h1>", "<a>", "<div>"],
+      answer: 2
+    },
+    {
+      question: "Which tag is used to insert an image?",
+      options: ["<img>", "<image>", "<pic>", "<src>"],
+      answer: 0
+    },
+    {
+      question: "Which tag creates a line break?",
+      options: ["<hr>", "<br>", "<break>", "<lb>"],
+      answer: 1
+    },
+    {
+      question: "Which tag is used for the largest heading?",
+      options: ["<h6>", "<head>", "<h1>", "<heading>"],
+      answer: 2
+    }
+  ]  // Submit Quiz
+  const submitQuiz = async () => {
+  let score = 0
 
-  // Subjects
+  quizQuestions.forEach((question, index) => {
+    if (Number(quizAnswers[index]) === question.answer) {
+      score++
+    }
+  })
+
+  const { error } = await supabase
+    .from('quiz_results')
+    .insert({
+      user_id: session.user.id,
+      score: score,
+      total_questions: quizQuestions.length
+    })
+
+  if (error) {
+    alert(error.message)
+    return
+  }
+
+  setQuizScore(score)
+  setQuizAttempts(prev => prev + 1)
+  setBestQuizScore(prev => Math.max(prev, score))
+  setQuizSubmitted(true)
+}
+
+  // Reset Quiz
+  const resetQuiz = () => {
+    setQuizStarted(false)
+    setQuizSubmitted(false)
+    setQuizAnswers({})
+    setQuizScore(0)
+  }// Subjects
   const [subjects, setSubjects] = useState([])
   const [newSubject, setNewSubject] = useState('')
   const [subjectLoading, setSubjectLoading] = useState(false)
@@ -845,18 +917,120 @@ function App() {
             </form>
           </section>
         )}
+        {/* My Quizzes */}
+        {activePage === 'My Quizzes' && (
+          <section className="panel" style={{ marginTop: '25px' }}>
+            <h2>My Quizzes ✍️</h2>
+            <p>Test your knowledge and improve your learning.</p>
 
-        {/* Upcoming features */}
-        {activePage !== 'Dashboard' &&
-          activePage !== 'My Subjects' &&
-          activePage !== 'Study Planner' &&
-          activePage !== 'AI Assistant' && (
-            <section className="panel" style={{ marginTop: '25px' }}>
-              <h3>{activePage}</h3>
-              <p>This feature is coming soon!</p>
-            </section>
-          )}
+            {!quizStarted && (
+              <div className="stat-card" style={{ marginTop: '20px' }}>
+                <h3>HTML Basics Quiz</h3>
+                <p>5 questions to test your HTML knowledge.</p>
+                <button onClick={() => setQuizStarted(true)}>
+                  Start Quiz
+                </button>
+              </div>
+            )}
 
+            {quizStarted && !quizSubmitted && (
+              <div style={{ marginTop: '20px' }}>
+                {quizQuestions.map((q, index) => (
+                  <div
+                    key={index}
+                    className="stat-card"
+                    style={{ marginBottom: '20px' }}
+                  >
+                    <h3>
+                      Q{index + 1}. {q.question}
+                    </h3>
+
+                    {q.options.map((option, optionIndex) => (
+                      <label
+                        key={optionIndex}
+                        style={{
+                          display: 'block',
+                          padding: '10px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <input
+                          type="radio"
+                          name={`question-${index}`}
+                          checked={
+                            quizAnswers[index] === optionIndex
+                          }
+                          onChange={() =>
+                            setQuizAnswers({
+                              ...quizAnswers,
+                              [index]: optionIndex
+                            })
+                          }
+                        />
+                        {' '}{option}
+                      </label>
+                    ))}
+                  </div>
+                ))}
+
+                <button
+                  onClick={submitQuiz}
+                  disabled={
+                    Object.keys(quizAnswers).length !== quizQuestions.length
+                  }
+                >
+                  Submit Quiz
+                </button>
+              </div>
+            )}
+
+            {quizSubmitted && (
+              <div className="stat-card" style={{ marginTop: '20px' }}>
+                <h2>Quiz Completed! 🎉</h2>
+                <h3>Your Score: {quizScore}/5</h3>
+                <p>
+                  You answered {quizScore} questions correctly.
+                </p>
+                <button onClick={resetQuiz}>
+                  Try Again
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
+               {/* Analytics */}
+        {activePage === 'Analytics' && (
+          <section className="panel" style={{ marginTop: '25px' }}>
+            <h2>📊 Learning Analytics</h2>
+            <p>Track your learning progress.</p>
+
+            <div className="content-grid" style={{ marginTop: '20px' }}>
+              <div className="stat-card">
+                <h3>Total Subjects</h3>
+                <h2>{subjects.length}</h2>
+              </div>
+
+              <div className="stat-card">
+                <h3>Quiz Attempts</h3>
+                <h2>{quizAttempts}</h2>
+              </div>
+
+              <div className="stat-card">
+                <h3>Best Quiz Score</h3>
+                <h2>{bestQuizScore}/5</h2>
+              </div>
+
+              <div className="stat-card">
+                <h3>Questions in Quiz</h3>
+                <h2>{quizQuestions.length}</h2>
+              </div>
+            </div>
+          </section>
+        )} 
+                       
+        
+        
         <footer>
           <span>StudyMate AI</span>
           <span>Learn smarter. Achieve more. ✦</span>
